@@ -1069,10 +1069,10 @@ public partial class NavigationExpandingExpressionVisitor : ExpressionVisitor
     }
 
     private NavigationExpansionExpression ProcessFirstSingleLastOrDefault(
-            NavigationExpansionExpression source,
-            MethodInfo genericMethod,
-            LambdaExpression? predicate,
-            Type returnType)
+        NavigationExpansionExpression source,
+        MethodInfo genericMethod,
+        LambdaExpression? predicate,
+        Type returnType)
     {
         if (predicate != null)
         {
