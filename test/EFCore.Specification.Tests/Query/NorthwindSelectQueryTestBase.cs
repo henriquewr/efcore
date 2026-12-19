@@ -2698,9 +2698,23 @@ public abstract class NorthwindSelectQueryTestBase<TFixture>(TFixture fixture) :
             async,
             ss => ss.Set<Customer>().Where(x => x.Orders.Any(r => r.OrderDetails.Any()))
             .Select(c => c.Orders.First().OrderDetails.Select(item => item.ProductID)),
-            assertOrder: true,
-            elementAsserter: (expected, actual) =>
-                Assert.Equal(expected, actual));
+            assertOrder: true);
+
+    [Theory, MemberData(nameof(IsAsyncData))]
+    public virtual Task Select_Collection_Select_First_Select_Select(bool async)
+        => AssertQuery(
+            async,
+            ss => ss.Set<Customer>().Where(x => x.Orders.Any(r => r.OrderDetails.Any()))
+            .Select(c => c.Orders.Select(x => x.OrderDetails).First()).Select(item => item.Select(x => x.ProductID)),
+            assertOrder: true);
+
+    [Theory, MemberData(nameof(IsAsyncData))]
+    public virtual Task Select_Collection_First_Select_Select(bool async)
+        => AssertQuery(
+            async,
+            ss => ss.Set<Customer>().Where(x => x.Orders.Any(r => r.OrderDetails.Any()))
+            .Select(c => c.Orders.First().OrderDetails).Select(item => item.Select(x => x.ProductID)),
+            assertOrder: true);
 
     [Theory, MemberData(nameof(IsAsyncData))]
     public virtual Task Select_Collection_Select_First_Select(bool async)
@@ -2708,9 +2722,7 @@ public abstract class NorthwindSelectQueryTestBase<TFixture>(TFixture fixture) :
             async,
             ss => ss.Set<Customer>().Where(x => x.Orders.Any(r => r.OrderDetails.Any()))
             .Select(c => c.Orders.Select(x => x.OrderDetails).First().Select(item => item.ProductID)),
-            assertOrder: true,
-            elementAsserter: (expected, actual) =>
-                Assert.Equal(expected, actual));
+            assertOrder: true);
 
     [Theory, MemberData(nameof(IsAsyncData))]
     public virtual Task Select_Collection_Select_First_Select_ToList(bool async)
@@ -2718,9 +2730,7 @@ public abstract class NorthwindSelectQueryTestBase<TFixture>(TFixture fixture) :
             async,
             ss => ss.Set<Customer>().Where(x => x.Orders.Any(r => r.OrderDetails.Any()))
             .Select(c => c.Orders.Select(x => x.OrderDetails).First().Select(item => item.ProductID).ToList()),
-            assertOrder: true,
-            elementAsserter: (expected, actual) =>
-                Assert.Equal(expected, actual));
+            assertOrder: true);
 
     [Theory, MemberData(nameof(IsAsyncData))]
     public virtual Task Select_Collection_Select_First_Select_ToArray(bool async)
@@ -2728,7 +2738,5 @@ public abstract class NorthwindSelectQueryTestBase<TFixture>(TFixture fixture) :
             async,
             ss => ss.Set<Customer>().Where(x => x.Orders.Any(r => r.OrderDetails.Any()))
             .Select(c => c.Orders.Select(x => x.OrderDetails).First().Select(item => item.ProductID).ToArray()),
-            assertOrder: true,
-            elementAsserter: (expected, actual) =>
-                Assert.Equal(expected, actual));
+            assertOrder: true);
 }

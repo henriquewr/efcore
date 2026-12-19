@@ -3362,6 +3362,62 @@ ORDER BY [c].[CustomerID], [o4].[OrderID]
 """);
     }
 
+    public override async Task Select_Collection_Select_First_Select_Select(bool async)
+    {
+        await base.Select_Collection_Select_First_Select_Select(async);
+
+        AssertSql(
+"""
+SELECT [c].[CustomerID], [o2].[ProductID], [o2].[OrderID], [o4].[c]
+FROM [Customers] AS [c]
+LEFT JOIN (
+    SELECT [o3].[c], [o3].[OrderID], [o3].[CustomerID]
+    FROM (
+        SELECT 1 AS [c], [o1].[OrderID], [o1].[CustomerID], ROW_NUMBER() OVER(PARTITION BY [o1].[CustomerID] ORDER BY [o1].[OrderID]) AS [row]
+        FROM [Orders] AS [o1]
+    ) AS [o3]
+    WHERE [o3].[row] <= 1
+) AS [o4] ON [c].[CustomerID] = [o4].[CustomerID]
+LEFT JOIN [Order Details] AS [o2] ON [o4].[OrderID] = [o2].[OrderID]
+WHERE EXISTS (
+    SELECT 1
+    FROM [Orders] AS [o]
+    WHERE [c].[CustomerID] = [o].[CustomerID] AND EXISTS (
+        SELECT 1
+        FROM [Order Details] AS [o0]
+        WHERE [o].[OrderID] = [o0].[OrderID]))
+ORDER BY [c].[CustomerID], [o2].[OrderID], [o2].[ProductID]
+""");
+    }
+
+    public override async Task Select_Collection_First_Select_Select(bool async)
+    {
+        await base.Select_Collection_First_Select_Select(async);
+
+        AssertSql(
+"""
+SELECT [c].[CustomerID], [o2].[ProductID], [o2].[OrderID], [o4].[c]
+FROM [Customers] AS [c]
+LEFT JOIN (
+    SELECT [o3].[c], [o3].[OrderID], [o3].[CustomerID]
+    FROM (
+        SELECT 1 AS [c], [o1].[OrderID], [o1].[CustomerID], ROW_NUMBER() OVER(PARTITION BY [o1].[CustomerID] ORDER BY [o1].[OrderID]) AS [row]
+        FROM [Orders] AS [o1]
+    ) AS [o3]
+    WHERE [o3].[row] <= 1
+) AS [o4] ON [c].[CustomerID] = [o4].[CustomerID]
+LEFT JOIN [Order Details] AS [o2] ON [o4].[OrderID] = [o2].[OrderID]
+WHERE EXISTS (
+    SELECT 1
+    FROM [Orders] AS [o]
+    WHERE [c].[CustomerID] = [o].[CustomerID] AND EXISTS (
+        SELECT 1
+        FROM [Order Details] AS [o0]
+        WHERE [o].[OrderID] = [o0].[OrderID]))
+ORDER BY [c].[CustomerID], [o2].[OrderID], [o2].[ProductID]
+""");
+    }
+
     public override async Task Select_Collection_Select_First_Select(bool async)
     {
         await base.Select_Collection_Select_First_Select(async);

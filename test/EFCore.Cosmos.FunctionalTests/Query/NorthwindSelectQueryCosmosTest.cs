@@ -2330,6 +2330,20 @@ FROM root c
         AssertSql();
     }
 
+    public override async Task Select_Collection_Select_First_Select_Select(bool async)
+    {
+        await AssertTranslationFailed(() => base.Select_Collection_Select_First_Select_Select(async));
+
+        AssertSql();
+    }
+
+    public override async Task Select_Collection_First_Select_Select(bool async)
+    {
+        await AssertTranslationFailed(() => base.Select_Collection_First_Select_Select(async));
+
+        AssertSql();
+    }
+
     public override async Task Select_Collection_Select_First_Select(bool async)
     {
         await AssertTranslationFailed(() => base.Select_Collection_Select_First_Select(async));
